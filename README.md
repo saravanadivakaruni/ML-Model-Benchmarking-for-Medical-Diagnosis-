@@ -1,6 +1,6 @@
 # ML Model Benchmarking for Medical Diagnosis 
 
-"Analysis of predictive models for smart health care" is the project to analyze different predictive models suitable for smart health care data and find the best performing algorithm.
+"ML Model Benchmarking for Medical Diagnosis " is the project to analyze different predictive models suitable for smart health care data and find the best performing algorithm.
 
 Machine learning is widely used in the biomedical industry to predict, diagnose, and provide personalized treatment for patients. With the help of machine learning, we can improve healthcare by providing accurate predictions to diagnose a patient within less time compared to the traditional ways. The emergence of technologies, such as IoT, Medical implants, and wearables enabled the collection of different readings like heart pulse, blood pressure, etc.., easier. 
 
