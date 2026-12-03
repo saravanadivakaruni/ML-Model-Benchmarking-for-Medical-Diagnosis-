@@ -41,9 +41,30 @@ data.columns
 
 
 from sklearn.model_selection import train_test_split
-X_Data=data[['Clump Thickness', 'Uniformity of Cell Size','Uniformity of Cell Shape', 'Marginal Adhesion','Single Epithelial Cell Size','Bare Nuclei','Bland Chromatin','Normal Nucleoli', 'Mitoses']]
-y_Data=data[['Class']]
-X_train,X_test,y_train,y_test = train_test_split(X_Data,y_Data,test_size=0.2,random_state=42)
+
+X_Data = data[
+    [
+        "Clump Thickness",
+        "Uniformity of Cell Size",
+        "Uniformity of Cell Shape",
+        "Marginal Adhesion",
+        "Single Epithelial Cell Size",
+        "Bare Nuclei",
+        "Bland Chromatin",
+        "Normal Nucleoli",
+        "Mitoses"
+    ]
+]
+
+y_Data = data["Class"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X_Data,
+    y_Data,
+    test_size=0.20,
+    random_state=42,
+    stratify=y_Data
+)
 
 
 # # Data imputation
@@ -52,11 +73,34 @@ X_train,X_test,y_train,y_test = train_test_split(X_Data,y_Data,test_size=0.2,ran
 
 
 from sklearn.impute import KNNImputer
-nan = np.nan
-imputer = KNNImputer(n_neighbors=5, weights='uniform', metric='nan_euclidean')
-imputer.fit_transform(X_train,y_train)
-imputer.fit_transform(X_test,y_test)
 
+from sklearn.impute import KNNImputer
+
+imputer = KNNImputer(
+    n_neighbors=5,
+    weights="uniform",
+    metric="nan_euclidean"
+)
+
+# Fit the imputer using training data only.
+X_train = pd.DataFrame(
+    imputer.fit_transform(X_train),
+    columns=X_train.columns,
+    index=X_train.index
+)
+
+# Apply the already-fitted imputer to the test data.
+X_test = pd.DataFrame(
+    imputer.transform(X_test),
+    columns=X_test.columns,
+    index=X_test.index
+)
+
+print("Missing values in training data after imputation:")
+print(X_train.isnull().sum().sum())
+
+print("Missing values in testing data after imputation:")
+print(X_test.isnull().sum().sum())
 
 # In[7]:
 
@@ -67,18 +111,7 @@ data.isnull().sum(axis=0)
 # In[8]:
 
 
-# here all the missing attributes are from 'Bare Nuclei' so I dropped 'Bare Nuclei' column from the dataset
-data.drop(['Bare Nuclei'], axis = 1, inplace= True)
-data.columns
-
-
 # In[9]:
-
-
-from sklearn.model_selection import train_test_split
-X_Data=data[['Clump Thickness', 'Uniformity of Cell Size','Uniformity of Cell Shape', 'Marginal Adhesion','Single Epithelial Cell Size','Bland Chromatin','Normal Nucleoli', 'Mitoses']]
-y_Data=data[['Class']]
-X_train,X_test,y_train,y_test = train_test_split(X_Data,y_Data,test_size=0.2)
 
 
 # # Decision Trees
