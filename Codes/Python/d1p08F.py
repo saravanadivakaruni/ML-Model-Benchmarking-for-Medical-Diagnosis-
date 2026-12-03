@@ -8,8 +8,6 @@
 
 import pandas as pd
 import numpy as np
-import warnings
-warnings.filterwarnings('ignore')
 
 
 # # Importing datasets
@@ -35,7 +33,22 @@ data.columns
 from sklearn.model_selection import train_test_split
 X_Data=data[['Time in seconds starting from 0 rounded to the closest 0.025s','Acceleration reading in G for frontal axis','Acceleration reading in G for vertical axis','Acceleration reading in G for lateral axis','Id of antenna reading sensor','Received signal strength indicator (RSSI)', 'Phase', 'Frequency']]
 y_Data=data[['Label of activity']]
-X_train,X_test,y_train,y_test = train_test_split(X_Data,y_Data,test_size=0.2,random_state=42)
+try:
+    X_train, X_test, y_train, y_test = train_test_split(
+        X_Data,
+        y_Data,
+        test_size=0.20,
+        random_state=42,
+        stratify=np.ravel(y_Data)
+    )
+except ValueError as split_error:
+    print(
+        "Stratified split unavailable for this dataset; "
+        f"using a reproducible non-stratified split instead: {split_error}"
+    )
+    X_train, X_test, y_train, y_test = train_test_split(
+        X_Data, y_Data, test_size=0.20, random_state=42
+    )
 
 
 # # Decision Trees
@@ -46,7 +59,7 @@ X_train,X_test,y_train,y_test = train_test_split(X_Data,y_Data,test_size=0.2,ran
 #CART
 from sklearn.tree import DecisionTreeClassifier
 from sklearn import tree
-modelDT = DecisionTreeClassifier()
+modelDT = DecisionTreeClassifier(random_state=42)
 modelDT.fit(X_train, np.ravel(y_train,order='C'))
 predictDT=modelDT.predict(X_test)
 
@@ -73,7 +86,7 @@ print(classification_report(y_test, predictDT))
 
 
 from sklearn.ensemble import RandomForestClassifier
-modelRFC=RandomForestClassifier()
+modelRFC=RandomForestClassifier(random_state=42)
 modelRFC.fit(X_train, np.ravel(y_train,order='C'))
 predictRFC=modelRFC.predict(X_test)
 
@@ -127,7 +140,7 @@ print(classification_report(y_test, predictGNB))
 
 
 from sklearn.ensemble import AdaBoostClassifier
-modelAda = AdaBoostClassifier()
+modelAda = AdaBoostClassifier(random_state=42)
 modelAda.fit(X_train, np.ravel(y_train,order='C'))
 predictAda=modelAda.predict(X_test)
 
@@ -154,20 +167,14 @@ print(classification_report(y_test, predictAda))
 
 
 from sklearn.preprocessing import MinMaxScaler
+
 scaler = MinMaxScaler()
 
-scaler.fit(X_train)
-X_train_normalized = scaler.transform(X_train)
+# Fit preprocessing parameters on training features only.
+X_train_normalized = scaler.fit_transform(X_train)
 
-#scaler.fit(y_train)
-#y_train_normalized = scaler.transform(y_train)
-
-scaler.fit(X_test)
+# Apply the training-fitted scaler to the held-out test features.
 X_test_normalized = scaler.transform(X_test)
-
-#scaler.fit(y_train)
-#y_test_normalized = scaler.transform(y_test)
-
 
 # # K-Nearest Neighbours
 
@@ -203,7 +210,7 @@ print(classification_report(y_test, predictKNN))
 
 #Support Vector Classifier
 from sklearn.svm import SVC
-modelSVC = SVC(probability= True)
+modelSVC = SVC(probability=True, random_state=42)
 modelSVC.fit(X_train_normalized, np.ravel(y_train,order='C'))
 predictSVC=modelSVC.predict(X_test_normalized)
 
@@ -229,7 +236,7 @@ print(classification_report(y_test, predictSVC))
 
 # Linear Support Vector Classifier
 from sklearn.svm import LinearSVC
-modelLSVC = LinearSVC()
+modelLSVC = LinearSVC(random_state=42)
 modelLSVC.fit(X_train_normalized, np.ravel(y_train,order='C'))
 predictLSVC=modelLSVC.predict(X_test_normalized)
 
@@ -256,7 +263,7 @@ print(classification_report(y_test, predictLSVC))
 
 
 from sklearn.neural_network import MLPClassifier
-modelMLP =  MLPClassifier()
+modelMLP =  MLPClassifier(max_iter=1000, random_state=42)
 modelMLP.fit(X_train_normalized, np.ravel(y_train,order='C'))
 predictMLP=modelMLP.predict(X_test_normalized)
 
