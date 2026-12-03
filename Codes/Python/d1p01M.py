@@ -34,7 +34,6 @@ from sklearn.model_selection import train_test_split
 X_Data=data[['Time in seconds starting from 0 rounded to the closest 0.025s','Acceleration reading in G for frontal axis','Acceleration reading in G for vertical axis','Acceleration reading in G for lateral axis','Id of antenna reading sensor','Received signal strength indicator (RSSI)', 'Phase', 'Frequency']]
 y_Data=data[['Label of activity']]
 try:
-    try:
     X_train, X_test, y_train, y_test = train_test_split(
         X_Data,
         y_Data,
@@ -50,16 +49,6 @@ except ValueError as split_error:
     X_train, X_test, y_train, y_test = train_test_split(
         X_Data, y_Data, test_size=0.20, random_state=42
     )
-    )
-except ValueError as split_error:
-    print(
-        "Stratified split unavailable for this dataset; "
-        f"using a reproducible non-stratified split instead: {split_error}"
-    )
-    X_train, X_test, y_train, y_test = train_test_split(
-        X_Data, y_Data, test_size=0.20, random_state=42
-    )
-
 
 # # Decision Trees
 
