@@ -1,0 +1,7 @@
+# Core libraries used by the experiment scripts and notebooks.
+# Versions should be pinned after validating the notebooks in a clean environment.
+numpy
+pandas
+scikit-learn
+matplotlib
+jupyter
