@@ -176,6 +176,7 @@ X_train_normalized = scaler.fit_transform(X_train)
 # Apply the training-fitted scaler to the held-out test features.
 X_test_normalized = scaler.transform(X_test)
 
+
 # # K-Nearest Neighbours
 
 # In[14]:
@@ -289,6 +290,10 @@ print(classification_report(y_test, predictMLP))
 # In[22]:
 
 
+# Binary-classification ROC/AUC evaluation.
+# Probability column 1 corresponds to the second class in each fitted classifier.
+y_true = np.ravel(y_test)
+positive_label = modelDT.classes_[1]
 # Binary-classification ROC/AUC evaluation.
 # Probability column 1 corresponds to the second class in each fitted classifier.
 y_true = np.ravel(y_test)
