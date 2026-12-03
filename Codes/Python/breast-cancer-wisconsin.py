@@ -81,8 +81,6 @@ except ValueError as split_error:
 
 from sklearn.impute import KNNImputer
 
-from sklearn.impute import KNNImputer
-
 imputer = KNNImputer(
     n_neighbors=5,
     weights="uniform",
