@@ -315,10 +315,6 @@ print(classification_report(y_test, predictMLP))
 # Probability column 1 corresponds to the second class in each fitted classifier.
 y_true = np.ravel(y_test)
 positive_label = modelDT.classes_[1]
-# Binary-classification ROC/AUC evaluation.
-# Probability column 1 corresponds to the second class in each fitted classifier.
-y_true = np.ravel(y_test)
-positive_label = modelDT.classes_[1]
 r_probs = np.full(len(y_true), 0.5)
 
 dt_probs = modelDT.predict_proba(X_test_imputed)[:, 1]
