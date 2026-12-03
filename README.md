@@ -175,11 +175,37 @@ Use the corresponding filename to run another experiment.
 
 ## 9. Results and Interpretation
 
-The notebooks produce dataset-specific classification reports and visualisations.
+All eight notebooks were executed successfully in GitHub Actions on 3 December 2026 using Python 3.11 and the dependencies in `requirements.txt`. The results below are taken from that completed run. They represent one dataset-specific hold-out evaluation per experiment, not cross-validation or clinical validation.
 
-Model performance depends on dataset size, feature distributions, missing values, class balance, and the selected train/test partition. No classifier is assumed to be the best across all datasets.
+### 9.1 Best observed hold-out accuracy by experiment
 
-**Re-run status:** Preprocessing and evaluation code has been corrected in this revision. Previous saved classification reports and plots are historical outputs and are not presented as verified results from the corrected methodology. Execute each notebook before publishing refreshed performance figures or claims about the best-performing classifier.
+| Experiment | Best observed accuracy | Model(s) | Weighted F1-score |
+|---|---:|---|---:|
+| Cervical Cancer Behaviour Risk | 93% | Random Forest, SVC, LinearSVC, MLP | 0.94 |
+| Parkinson's Disease | 95% | AdaBoost, KNN | 0.95 |
+| SPECTF Heart | 77% | Gaussian Naive Bayes | 0.77 |
+| Breast Cancer Wisconsin | 99% | Random Forest | 0.99 |
+| Activity Recognition d1p01M | 100% | Decision Tree | 1.00 |
+| Activity Recognition d1p08F | 100% | Random Forest, AdaBoost | 1.00 |
+| Haberman's Survival | 74% | Gaussian Naive Bayes | 0.65 |
+| Mammographic Masses | 80% | AdaBoost, MLP | 0.80 |
+
+Accuracy across the evaluated model/dataset combinations ranged from 49% to 100%. The highest observed accuracy is not evidence of generalisation: the d1p01M and d1p08F test partitions each contain only 80 records, and the d1p01M test partition contains a class with only one observation. Some classifiers did not identify that rare class, which is reflected in class-level reports and macro averages.
+
+### 9.2 Interpretation
+
+- No single classifier was best across all eight experiments. The strongest observed model differed by dataset.
+- Random Forest achieved the top accuracy on Breast Cancer Wisconsin and d1p08F, but not on SPECTF Heart, Haberman's Survival, or Mammographic Masses.
+- Gaussian Naive Bayes achieved the top accuracy on SPECTF Heart and Haberman's Survival.
+- Accuracy should be interpreted together with weighted and macro precision, recall, and F1-score, confusion matrices, class support, and the dataset's class distribution.
+- The two wearable-sensor experiments are multiclass classification tasks; they are evaluated using classification reports and confusion matrices rather than binary ROC/AUC.
+
+These are observed results from the corrected, fixed-seed hold-out experiments. They are not estimates of clinical performance and should not be used for diagnosis or treatment decisions. A more robust comparison would use repeated stratified cross-validation, class-specific error analysis, and a documented hyperparameter-tuning protocol.
+
+### 9.3 Execution evidence
+
+The GitHub Actions workflow named **Validate and execute ML experiments** completed successfully for commit `ce54a3f2e35e690a45d7261af5e2b03a66851bbf`. All eight notebook execution steps completed, and the workflow uploaded the executed notebooks and captured outputs as the `executed-ml-notebooks` artifact. The static validator also passed before notebook execution.
+
 
 ## 10. Limitations and Future Enhancements
 
