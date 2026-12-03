@@ -32,7 +32,7 @@ The repository contains eight dataset-specific experiments across seven dataset 
 | 7 | Haberman's Survival | Survival-status classification |
 | 8 | Mammographic Masses | Mammographic mass classification with missing-value imputation |
 
-The two activity-recognition experiments use separate files from the same UCI wearable-sensor dataset family.
+The two activity-recognition experiments use separate files from the same UCI wearable-sensor dataset family. An additional obesity dataset CSV is retained under `Codes/` as an unused legacy resource; it is not part of the eight experiments documented here and is not consumed by the current notebooks or scripts.
 
 ## 3. Algorithms
 
