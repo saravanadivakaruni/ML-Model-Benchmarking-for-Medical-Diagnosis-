@@ -8,8 +8,6 @@
 
 import pandas as pd
 import numpy as np
-import warnings
-warnings.filterwarnings('ignore')
 
 
 # # Importing datasets
@@ -58,13 +56,22 @@ X_Data = data[
 
 y_Data = data["Class"]
 
-X_train, X_test, y_train, y_test = train_test_split(
-    X_Data,
-    y_Data,
-    test_size=0.20,
-    random_state=42,
-    stratify=y_Data
-)
+try:
+    X_train, X_test, y_train, y_test = train_test_split(
+        X_Data,
+        y_Data,
+        test_size=0.20,
+        random_state=42,
+        stratify=np.ravel(y_Data)
+    )
+except ValueError as split_error:
+    print(
+        "Stratified split unavailable for this dataset; "
+        f"using a reproducible non-stratified split instead: {split_error}"
+    )
+    X_train, X_test, y_train, y_test = train_test_split(
+        X_Data, y_Data, test_size=0.20, random_state=42
+    )
 
 
 # # Data imputation
@@ -122,7 +129,7 @@ data.isnull().sum(axis=0)
 #CART
 from sklearn.tree import DecisionTreeClassifier
 from sklearn import tree
-modelDT = DecisionTreeClassifier()
+modelDT = DecisionTreeClassifier(random_state=42)
 modelDT.fit(X_train, np.ravel(y_train,order='C'))
 predictDT=modelDT.predict(X_test)
 
@@ -149,7 +156,7 @@ print(classification_report(y_test, predictDT))
 
 
 from sklearn.ensemble import RandomForestClassifier
-modelRFC=RandomForestClassifier()
+modelRFC=RandomForestClassifier(random_state=42)
 modelRFC.fit(X_train, np.ravel(y_train,order='C'))
 predictRFC=modelRFC.predict(X_test)
 
@@ -203,7 +210,7 @@ print(classification_report(y_test, predictGNB))
 
 
 from sklearn.ensemble import AdaBoostClassifier
-modelAda = AdaBoostClassifier()
+modelAda = AdaBoostClassifier(random_state=42)
 modelAda.fit(X_train, np.ravel(y_train,order='C'))
 predictAda=modelAda.predict(X_test)
 
@@ -230,20 +237,14 @@ print(classification_report(y_test, predictAda))
 
 
 from sklearn.preprocessing import MinMaxScaler
+
 scaler = MinMaxScaler()
 
-scaler.fit(X_train)
-X_train_normalized = scaler.transform(X_train)
+# Fit preprocessing parameters on training features only.
+X_train_normalized = scaler.fit_transform(X_train)
 
-#scaler.fit(y_train)
-#y_train_normalized = scaler.transform(y_train)
-
-scaler.fit(X_test)
+# Apply the training-fitted scaler to the held-out test features.
 X_test_normalized = scaler.transform(X_test)
-
-scaler.fit(y_train)
-y_test_normalized = scaler.transform(y_test)
-
 
 # # K-Nearest Neighbours
 
@@ -279,7 +280,7 @@ print(classification_report(y_test, predictKNN))
 
 #Support Vector Classifier
 from sklearn.svm import SVC
-modelSVC = SVC(probability= True)
+modelSVC = SVC(probability=True, random_state=42)
 modelSVC.fit(X_train_normalized, np.ravel(y_train,order='C'))
 predictSVC=modelSVC.predict(X_test_normalized)
 
@@ -305,7 +306,7 @@ print(classification_report(y_test, predictSVC))
 
 # Linear Support Vector Classifier
 from sklearn.svm import LinearSVC
-modelLSVC = LinearSVC()
+modelLSVC = LinearSVC(random_state=42)
 modelLSVC.fit(X_train_normalized, np.ravel(y_train,order='C'))
 predictLSVC=modelLSVC.predict(X_test_normalized)
 
@@ -332,7 +333,7 @@ print(classification_report(y_test, predictLSVC))
 
 
 from sklearn.neural_network import MLPClassifier
-modelMLP =  MLPClassifier()
+modelMLP =  MLPClassifier(max_iter=1000, random_state=42)
 modelMLP.fit(X_train_normalized, np.ravel(y_train,order='C'))
 predictMLP=modelMLP.predict(X_test_normalized)
 
@@ -356,46 +357,42 @@ print(classification_report(y_test, predictMLP))
 # In[27]:
 
 
-r_probs =[0 for _ in range(len(y_test_normalized))]
-dt_probs=modelDT.predict_proba(X_test)
-rf_probs=modelRFC.predict_proba(X_test)
-nb_probs=modelGNB.predict_proba(X_test)
-ada_probs=modelAda.predict_proba(X_test)
-knn_probs=modelKNN.predict_proba(X_test_normalized)
-svm_probs=modelSVC.predict_proba(X_test_normalized)
-lsvm_probs=modelLSVC._predict_proba_lr(X_test_normalized)
-mlp_probs=modelMLP.predict_proba(X_test_normalized)
+# Binary-classification ROC/AUC evaluation.
+# Probability column 1 corresponds to the second class in each fitted classifier.
+y_true = np.ravel(y_test)
+positive_label = modelDT.classes_[1]
+r_probs = np.full(len(y_true), 0.5)
 
-dt_probs=dt_probs[:,1]
-rf_probs=rf_probs[:, 1]
-nb_probs=nb_probs[:, 1]
-ada_probs=ada_probs[:, 1]
-knn_probs=knn_probs[:, 1]
-svm_probs=svm_probs[:, 1]
-lsvm_probs=lsvm_probs[:, 1]
-mlp_probs=mlp_probs[:, 1]
+dt_probs = modelDT.predict_proba(X_test)[:, 1]
+rf_probs = modelRFC.predict_proba(X_test)[:, 1]
+nb_probs = modelGNB.predict_proba(X_test)[:, 1]
+ada_probs = modelAda.predict_proba(X_test)[:, 1]
+knn_probs = modelKNN.predict_proba(X_test_normalized)[:, 1]
+svm_probs = modelSVC.predict_proba(X_test_normalized)[:, 1]
+lsvm_scores = modelLSVC.decision_function(X_test_normalized)
+mlp_probs = modelMLP.predict_proba(X_test_normalized)[:, 1]
 
 from sklearn.metrics import roc_curve, roc_auc_score
 
-r_auc=roc_auc_score(y_test_normalized,r_probs)
-dt_auc= roc_auc_score(y_test_normalized,dt_probs)
-rf_auc= roc_auc_score(y_test_normalized,rf_probs)
-nb_auc= roc_auc_score(y_test_normalized,nb_probs)
-ada_auc= roc_auc_score(y_test_normalized,ada_probs)
-knn_auc= roc_auc_score(y_test_normalized,knn_probs)
-svm_auc= roc_auc_score(y_test_normalized,svm_probs)
-lsvm_auc= roc_auc_score(y_test_normalized,lsvm_probs)
-mlp_auc= roc_auc_score(y_test_normalized,mlp_probs)
+r_auc = roc_auc_score(y_true, r_probs)
+dt_auc = roc_auc_score(y_true, dt_probs)
+rf_auc = roc_auc_score(y_true, rf_probs)
+nb_auc = roc_auc_score(y_true, nb_probs)
+ada_auc = roc_auc_score(y_true, ada_probs)
+knn_auc = roc_auc_score(y_true, knn_probs)
+svm_auc = roc_auc_score(y_true, svm_probs)
+lsvm_auc = roc_auc_score(y_true, lsvm_scores)
+mlp_auc = roc_auc_score(y_true, mlp_probs)
 
-r_fpr,r_tpr, _ = roc_curve(y_test_normalized,r_probs)
-dt_fpr, dt_tpr, _ = roc_curve(y_test_normalized,dt_probs)
-rf_fpr, rf_tpr, _= roc_curve(y_test_normalized,rf_probs)
-nb_fpr, nb_tpr, _= roc_curve(y_test_normalized,nb_probs)
-ada_fpr, ada_tpr, _= roc_curve(y_test_normalized,ada_probs)
-knn_fpr, knn_tpr, _= roc_curve(y_test_normalized,knn_probs)
-svm_fpr, svm_tpr, _= roc_curve(y_test_normalized,svm_probs)
-lsvm_fpr, lsvm_tpr, _= roc_curve(y_test_normalized,lsvm_probs)
-mlp_fpr, mlp_tpr, _= roc_curve(y_test_normalized,mlp_probs)
+r_fpr, r_tpr, _ = roc_curve(y_true, r_probs, pos_label=positive_label)
+dt_fpr, dt_tpr, _ = roc_curve(y_true, dt_probs, pos_label=positive_label)
+rf_fpr, rf_tpr, _ = roc_curve(y_true, rf_probs, pos_label=positive_label)
+nb_fpr, nb_tpr, _ = roc_curve(y_true, nb_probs, pos_label=positive_label)
+ada_fpr, ada_tpr, _ = roc_curve(y_true, ada_probs, pos_label=positive_label)
+knn_fpr, knn_tpr, _ = roc_curve(y_true, knn_probs, pos_label=positive_label)
+svm_fpr, svm_tpr, _ = roc_curve(y_true, svm_probs, pos_label=positive_label)
+lsvm_fpr, lsvm_tpr, _ = roc_curve(y_true, lsvm_scores, pos_label=positive_label)
+mlp_fpr, mlp_tpr, _ = roc_curve(y_true, mlp_probs, pos_label=positive_label)
 
 import matplotlib.pyplot as plt
 
