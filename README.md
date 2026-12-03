@@ -2,91 +2,91 @@
 
 An exploratory machine learning project comparing supervised classification algorithms across biomedical and wearable-sensor datasets using Python, pandas, NumPy, and Scikit-learn.
 
-The repository contains eight dataset-specific experiments across seven dataset families. It compares eight classifier implementations from seven algorithm families and evaluates their performance using classification reports, confusion matrices, and ROC/AUC analysis for binary-classification experiments.
+The repository contains eight dataset-specific experiments across seven dataset families. Each experiment trains multiple classifiers and compares their results using classification reports, confusion matrices, and ROC/AUC analysis where binary classification applies.
 
-> **Educational project only:** These experiments use public datasets and have not been clinically validated. They must not be used for medical diagnosis or treatment decisions.
+> **Important:** This is an educational portfolio project based on public datasets. The experiments are not clinical studies, the models have not been clinically validated, and none of the models should be used for diagnosis or treatment decisions.
 
-## 1. Project Objectives
+---
 
-- Explore biomedical and wearable-sensor datasets.
-- Prepare feature matrices and target labels for classification.
-- Handle missing feature values in datasets that require imputation.
-- Apply feature scaling to algorithms sensitive to feature magnitude.
-- Train and compare supervised classification models.
-- Evaluate predictions using classification metrics.
-- Visualise ROC curves and AUC for binary-classification experiments.
-- Improve reproducibility through fixed random seeds and documented data splits.
+## 1. Project objectives
 
-## 2. Experimental Scope
+- Explore public biomedical and wearable-sensor datasets.
+- Prepare feature matrices and target variables for classification.
+- Handle missing feature values in experiments that require imputation.
+- Apply feature scaling where required by distance-based and margin-based algorithms.
+- Compare several supervised classification approaches.
+- Evaluate class-specific performance as well as overall accuracy.
+- Visualise confusion matrices and ROC curves for binary-classification experiments.
+- Improve repeatability through fixed random states and leakage-safe preprocessing.
 
-| Experiment | Dataset family | Experiment |
-|---|---|---|
-| 1 | Cervical Cancer Behaviour Risk | Cervical cancer behaviour-risk classification |
-| 2 | Parkinson's Disease | Parkinson's status classification |
-| 3 | SPECTF Heart | Heart diagnosis classification using the supplied train/test files |
-| 4 | Breast Cancer Wisconsin (Diagnostic) | Breast cancer classification with missing-value imputation |
-| 5 | Activity Recognition | d1p01M wearable-sensor activity recognition |
-| 6 | Activity Recognition | d1p08F wearable-sensor activity recognition |
-| 7 | Haberman's Survival | Survival-status classification |
-| 8 | Mammographic Masses | Mammographic mass classification with missing-value imputation |
+## 2. Experimental scope
 
-The two activity-recognition experiments use separate files from the same UCI wearable-sensor dataset family.
+The repository contains eight dataset-specific experiments across seven dataset families. The two activity-recognition experiments use separate files from the same wearable-sensor dataset collection.
+
+| Experiment | Dataset |
+|---|---|
+| 1 | Cervical Cancer Behaviour Risk |
+| 2 | Parkinson's |
+| 3 | SPECTF Heart |
+| 4 | Breast Cancer Wisconsin (Diagnostic) |
+| 5 | Activity Recognition — d1p01M |
+| 6 | Activity Recognition — d1p08F |
+| 7 | Haberman's Survival |
+| 8 | Mammographic Masses |
 
 ## 3. Algorithms
 
-The experiments compare eight classifier implementations across seven algorithm families.
+The experiments compare these eight classifier implementations:
 
-| Algorithm family | Scikit-learn estimator |
+| Algorithm | Scikit-learn estimator |
 |---|---|
 | Decision Tree | `DecisionTreeClassifier` |
 | Random Forest | `RandomForestClassifier` |
-| Naive Bayes | `GaussianNB` |
-| Boosting | `AdaBoostClassifier` |
-| Instance-based learning | `KNeighborsClassifier` |
-| Support Vector Machines | `SVC` |
-| Support Vector Machines | `LinearSVC` |
-| Neural Networks | `MLPClassifier` |
+| Gaussian Naive Bayes | `GaussianNB` |
+| AdaBoost | `AdaBoostClassifier` |
+| K-Nearest Neighbors | `KNeighborsClassifier` |
+| Support Vector Classifier | `SVC` |
+| Linear Support Vector Classifier | `LinearSVC` |
+| Multi-Layer Perceptron | `MLPClassifier` |
 
-## 4. Dataset Sources
+## 4. Dataset sources
 
-The experiments use public datasets from the UCI Machine Learning Repository.
+The experiments use public datasets from the UCI Machine Learning Repository:
 
 - [Activity Recognition with Healthy Older People Using a Batteryless Wearable Sensor](https://archive.ics.uci.edu/ml/datasets/Activity+recognition+with+healthy+older+people+using+a+batteryless+wearable+sensor)
 - [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/ml/datasets/Breast+Cancer+Wisconsin+%28Diagnostic%29)
 - [Cervical Cancer Behaviour Risk](https://archive.ics.uci.edu/ml/datasets/Cervical+Cancer+Behavior+Risk)
 - [Haberman's Survival](https://archive.ics.uci.edu/ml/datasets/Haberman%27s+Survival)
-- [Mammographic Mass](https://archive.ics.uci.edu/ml/datasets/Mammographic+Mass)
-- [Parkinson's Disease](https://archive.ics.uci.edu/ml/datasets/Parkinsons)
+- [Mammographic Masses](https://archive.ics.uci.edu/ml/datasets/Mammographic+Mass)
+- [Parkinson's](https://archive.ics.uci.edu/ml/datasets/Parkinsons)
 - [SPECTF Heart](https://archive.ics.uci.edu/ml/datasets/SPECTF+Heart)
 
 ## 5. Methodology
 
-Each dataset has its own experiment script and notebook. Preprocessing is dataset-specific.
+Each dataset has its own feature selection and classification workflow. The core process is:
 
-### Data preparation
+1. Load the dataset and inspect its columns, data types, and missing values.
+2. Define the feature matrix and target variable.
+3. Create a reproducible 80:20 train/test split where a separate predefined test file is not supplied.
+4. Use stratification when class counts permit; fall back to a reproducible non-stratified split when a class is too small for stratification.
+5. Fit imputers and feature scalers on training data only.
+6. Apply the fitted preprocessing objects to the test data using `transform`.
+7. Train the selected classifiers using the training partition.
+8. Evaluate the trained models on the held-out test partition.
 
-- Load datasets with pandas and inspect columns, feature types, labels, and missing values.
-- Use a reproducible 80:20 split for most experiments.
-- Attempt stratification to preserve class proportions. Where stratification is not possible because of class counts, use a reproducible non-stratified split and print the reason.
-- Retain the predefined training and testing files for SPECTF Heart.
+The SPECTF Heart experiment uses the supplied training and testing files rather than creating a new random split.
 
-### Preprocessing
+### Preprocessing principles
 
-- KNN imputation is used for the Breast Cancer Wisconsin and Mammographic Masses experiments.
-- Imputers are fitted using training features only and then applied to the test features.
-- Min-Max scaling is fitted using training features only and then applied to the test features.
+- Missing feature values are handled in experiments that require imputation.
+- Imputation parameters are learned from training data only.
+- Min-Max scaling is fitted on the training features only.
+- The same fitted scaler is applied to test features.
 - Target labels are not scaled.
-- Tree-based models use prepared feature data without requiring the same scaling as distance- and margin-sensitive estimators.
+- Stochastic estimators use fixed random states where supported.
+- Warnings are not globally suppressed, so convergence and preprocessing warnings remain visible for investigation.
 
-### Model training and evaluation
-
-The classifier implementations are trained on the training partition. Randomised estimators use fixed random states where supported. MLP is configured with an increased iteration limit. Warnings are left visible so convergence and preprocessing issues can be investigated.
-
-Evaluation includes accuracy, precision, recall, F1-score, and confusion matrices. ROC curves and AUC are calculated for binary-classification experiments. Linear SVC uses its decision scores for ROC/AUC rather than a private probability-estimation method.
-
-The two activity-recognition experiments are multiclass problems and are evaluated using classification reports and confusion matrices. Binary ROC/AUC is not used for those experiments.
-
-## 6. Evaluation Metrics
+## 6. Evaluation metrics
 
 | Metric | Purpose |
 |---|---|
@@ -94,17 +94,20 @@ The two activity-recognition experiments are multiclass problems and are evaluat
 | Precision | Proportion of positive predictions that are correct |
 | Recall | Proportion of actual positive cases identified |
 | F1-score | Harmonic mean of precision and recall |
-| Confusion matrix | Correct and incorrect predictions by class |
-| ROC curve | True-positive versus false-positive rates across thresholds |
-| AUC | Ranking performance summarised across ROC thresholds |
+| Confusion matrix | Counts of correct and incorrect predictions by class |
+| ROC curve | Relationship between true-positive and false-positive rates across thresholds |
+| AUC | Summarises ranking performance across thresholds |
 
-For imbalanced datasets, class-specific precision, recall, and F1-score should be considered alongside accuracy.
+Precision, recall, and F1-score should be reviewed by class, particularly when a dataset has unequal class frequencies. Accuracy alone can hide poor performance on a minority class.
 
-## 7. Repository Structure
+ROC/AUC plots are included for the binary-classification experiments. The two activity-recognition experiments are multiclass experiments and should be assessed using class-specific metrics and confusion matrices rather than the binary ROC block.
+
+For LinearSVC, the ROC calculation uses `decision_function` scores rather than a private probability-estimation method.
+
+## 7. Repository structure
 
 ```text
 ML-Model-Benchmarking-for-Medical-Diagnosis-/
-│
 ├── Codes/
 │   ├── Cervical Cancer Behavior Risk Data Set.ipynb
 │   ├── Parkinsons.ipynb
@@ -114,93 +117,87 @@ ML-Model-Benchmarking-for-Medical-Diagnosis-/
 │   ├── d1p08F.ipynb
 │   ├── haberman.ipynb
 │   ├── mammographic masses.ipynb
-│   └── Python/
-│       ├── Cervical Cancer Behavior Risk Data Set.py
-│       ├── Parkinsons.py
-│       ├── SPECTF Heart Data Set.py
-│       ├── breast-cancer-wisconsin.py
-│       ├── d1p01M.py
-│       ├── d1p08F.py
-│       ├── haberman.py
-│       └── mammographic masses.py
-│
+│   ├── Python/
+│   │   ├── Cervical Cancer Behavior Risk Data Set.py
+│   │   ├── Parkinsons.py
+│   │   ├── SPECTF Heart Data Set.py
+│   │   ├── breast-cancer-wisconsin.py
+│   │   ├── d1p01M.py
+│   │   ├── d1p08F.py
+│   │   ├── haberman.py
+│   │   └── mammographic masses.py
+│   └── Dataset CSV files
 ├── requirements.txt
-├── .gitignore
 ├── README.md
 └── LICENSE
 ```
 
-Dataset CSV files are stored under `Codes/`.
-
-## 8. Setup and Execution
+## 8. Setup and execution
 
 ### Prerequisites
 
 - Python 3
-- Jupyter Notebook
-- pandas
-- NumPy
-- Scikit-learn
-- Matplotlib
+- Jupyter Notebook or JupyterLab
+- The dataset CSV files included in the `Codes/` directory
 
-### Install
+### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/saravanadivakaruni/ML-Model-Benchmarking-for-Medical-Diagnosis-.git
 cd ML-Model-Benchmarking-for-Medical-Diagnosis-
+```
+
+### Step 2: Install dependencies
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-### Launch Jupyter
-
-Run Jupyter from the `Codes` directory so the relative dataset paths resolve:
+### Step 3: Launch Jupyter from the Codes directory
 
 ```bash
 cd Codes
 jupyter notebook
 ```
 
-Open an experiment notebook and execute its cells in order.
+Open the relevant experiment notebook and execute its cells in order.
 
 ### Run a Python script
 
-Also from the `Codes` directory:
+Run scripts from the `Codes/` directory so that their relative dataset paths resolve correctly. For example:
 
 ```bash
 python "Python/Parkinsons.py"
 ```
 
-Use the corresponding filename to run another experiment.
+Use the corresponding script name for the other experiments.
 
-## 9. Results and Interpretation
+## 9. Results and interpretation
 
-Each experiment produces dataset-specific classification reports and visualisations.
+The original saved notebook outputs were generated during earlier exploratory runs. They should not be treated as performance results from the corrected preprocessing workflow.
 
-Model performance depends on dataset size, feature distributions, missing values, class balance, and the train/test partition. No classifier is assumed to be the best across all datasets.
+After running the corrected notebooks, refresh the classification reports, confusion matrices, and ROC/AUC plots. A consolidated comparison table should be added only after all experiments have been rerun successfully.
 
-**Re-run status:** Preprocessing and evaluation code has been revised in this branch. Previous saved classification reports and plots are historical outputs and are not verified results from the corrected methodology. Re-execute each notebook before publishing refreshed metrics or claiming that one classifier performs best.
+Model performance is dataset-dependent. It can vary with sample size, feature distributions, missingness, class balance, and the composition of the training and test partitions. Results from one hold-out split do not establish generalisation to new populations.
 
-## 10. Limitations and Future Enhancements
+## 10. Limitations and future enhancements
 
-### Current limitations
+Current limitations:
 
-- Experiments use dataset-specific hold-out evaluations rather than a unified repeated cross-validation framework.
-- Dataset sizes, class distributions, and feature spaces differ.
+- The experiments use dataset-specific hold-out evaluations rather than a common repeated cross-validation framework.
+- Dataset sizes, class distributions, and feature sets differ.
 - Hyperparameter tuning is not comprehensive.
-- Results are exploratory and have not been clinically validated.
-- No production deployment or clinical decision-support functionality is provided.
-- Dependency versions still need to be pinned after validation in a clean environment.
+- Some datasets are small, so a single train/test split can produce unstable class-specific estimates.
+- The project is exploratory and does not include clinical validation or deployment.
 
-### Potential enhancements
+Potential future enhancements:
 
-- Add repeated stratified cross-validation where appropriate.
-- Add systematic hyperparameter optimisation.
-- Generate a consolidated comparison table from refreshed experiments.
-- Add class-specific error analysis and threshold evaluation.
-- Evaluate probability calibration where appropriate.
-- Record tested dependency versions and execution environment details.
-- Introduce a common experiment and evaluation framework across datasets.
-- Explore explainability methods for model interpretation.
+- Introduce repeated stratified cross-validation where suitable.
+- Add systematic hyperparameter tuning.
+- Create a consolidated experiment-results table from fresh runs.
+- Add class-wise error analysis and calibration assessment.
+- Record tested package versions and experiment parameters.
+- Add model explainability and dataset-shift analysis.
 
 ## 11. Author
 
