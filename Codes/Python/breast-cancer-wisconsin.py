@@ -110,7 +110,8 @@ print(X_test.isnull().sum().sum())
 # In[7]:
 
 
-data.isnull().sum(axis=0)
+print("Missing values in the original dataset before imputation:")
+print(data.isnull().sum(axis=0))
 
 
 # In[8]:
