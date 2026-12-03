@@ -142,6 +142,16 @@ For imbalanced datasets, class-specific precision, recall, and F1-score should b
 
     python -m pip install -r requirements.txt
 
+### Optional: Validate scripts and notebooks
+
+Run the static project checks from the repository root:
+
+```bash
+python scripts/validate_project.py
+```
+
+This checks Python syntax, notebook JSON, consistency between each experiment script and notebook, and training-only preprocessing patterns. It does not execute model training or require the dataset files.
+
 ### Step 3: Launch Jupyter from the Codes directory
 
     cd Codes
