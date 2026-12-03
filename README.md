@@ -142,7 +142,7 @@ For imbalanced datasets, class-specific precision, recall, and F1-score should b
 
     python -m pip install -r requirements.txt
 
-### Optional: Validate scripts and notebooks
+### Step 3: Validate and execute all eight notebooks
 
 Run the static project checks from the repository root:
 
@@ -150,9 +150,15 @@ Run the static project checks from the repository root:
 python scripts/validate_project.py
 ```
 
-This checks Python syntax, notebook JSON, consistency between each experiment script and notebook, and training-only preprocessing patterns. It does not execute model training or require the dataset files.
+Execute every notebook from the repository root, with captured outputs and executed copies written under `results/`:
 
-### Step 3: Launch Jupyter from the Codes directory
+```bash
+python scripts/run_notebooks.py
+```
+
+The notebook runner executes the notebooks in `Codes/` so their relative dataset paths resolve. The GitHub Actions workflow runs both the static checks and all eight notebooks, then uploads the executed notebooks and captured text outputs as the `executed-ml-notebooks` workflow artifact. Review warnings and the captured outputs before publishing a consolidated model comparison.
+
+### Step 4: Launch Jupyter from the Codes directory
 
     cd Codes
     jupyter notebook
