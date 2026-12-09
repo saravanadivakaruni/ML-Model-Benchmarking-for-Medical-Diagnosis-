@@ -26,7 +26,7 @@ The repository contains eight dataset-specific experiments across seven dataset 
 | 1 | Cervical Cancer Behaviour Risk | Cervical cancer behaviour-risk classification |
 | 2 | Parkinson's Disease | Parkinson's status classification |
 | 3 | SPECTF Heart | Heart diagnosis classification using supplied train/test files |
-| 4 | Breast Cancer Wisconsin (Diagnostic) | Breast cancer classification with missing-value imputation |
+| 4 | Breast Cancer Wisconsin (Original) | Breast cancer classification with missing-value imputation |
 | 5 | Activity Recognition | d1p01M wearable-sensor activity recognition |
 | 6 | Activity Recognition | d1p08F wearable-sensor activity recognition |
 | 7 | Haberman's Survival | Survival-status classification |
@@ -56,7 +56,7 @@ The two Support Vector Machine implementations are evaluated separately.
 The experiments use public datasets from the UCI Machine Learning Repository.
 
 - [Activity Recognition with Healthy Older People Using a Batteryless Wearable Sensor](https://archive.ics.uci.edu/ml/datasets/Activity+recognition+with+healthy+older+people+using+a+batteryless+wearable+sensor)
-- [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/ml/datasets/Breast+Cancer+Wisconsin+%28Diagnostic%29)
+- [Breast Cancer Wisconsin (Original)](ttps://archive.ics.uci.edu/ml/datasets/Breast+Cancer+Wisconsin+%28Original%29)
 - [Cervical Cancer Behaviour Risk](https://archive.ics.uci.edu/ml/datasets/Cervical+Cancer+Behavior+Risk)
 - [Haberman's Survival](https://archive.ics.uci.edu/ml/datasets/Haberman%27s+Survival)
 - [Mammographic Mass](https://archive.ics.uci.edu/ml/datasets/Mammographic+Mass)
@@ -190,7 +190,7 @@ All eight notebooks were executed successfully in GitHub Actions on 3 December 2
 | Haberman's Survival | 74% | Gaussian Naive Bayes | 0.65 |
 | Mammographic Masses | 80% | AdaBoost, MLP | 0.80 |
 
-Accuracy across the evaluated model/dataset combinations ranged from 49% to 100%. The highest observed accuracy is not evidence of generalisation: the d1p01M and d1p08F test partitions each contain only 80 records, and the d1p01M test partition contains a class with only one observation. Some classifiers did not identify that rare class, which is reflected in class-level reports and macro averages.
+Accuracy across the evaluated model/dataset combinations ranged from 49% to 100%. The highest observed accuracy is not evidence of generalisation: the d1p01M test partition contains 80 records, including a class with a single observation. The d1p08F test partition contains only 19 records, with classes of 1, 15, 1 and 2 records. Cervical Cancer Behaviour Risk has 15 test records. Some classifiers did not identify that rare class, which is reflected in class-level reports and macro averages.
 
 ### 9.2 Interpretation
 
