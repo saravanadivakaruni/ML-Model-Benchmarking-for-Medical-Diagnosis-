@@ -56,7 +56,7 @@ The two Support Vector Machine implementations are evaluated separately.
 The experiments use public datasets from the UCI Machine Learning Repository.
 
 - [Activity Recognition with Healthy Older People Using a Batteryless Wearable Sensor](https://archive.ics.uci.edu/ml/datasets/Activity+recognition+with+healthy+older+people+using+a+batteryless+wearable+sensor)
-- [Breast Cancer Wisconsin (Original)](ttps://archive.ics.uci.edu/ml/datasets/Breast+Cancer+Wisconsin+%28Original%29)
+- [Breast Cancer Wisconsin (Original)](https://archive.ics.uci.edu/ml/datasets/Breast+Cancer+Wisconsin+%28Original%29)
 - [Cervical Cancer Behaviour Risk](https://archive.ics.uci.edu/ml/datasets/Cervical+Cancer+Behavior+Risk)
 - [Haberman's Survival](https://archive.ics.uci.edu/ml/datasets/Haberman%27s+Survival)
 - [Mammographic Mass](https://archive.ics.uci.edu/ml/datasets/Mammographic+Mass)
